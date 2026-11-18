@@ -6,6 +6,7 @@ import {
   type GalleryCategoryId,
   type GalleryImage
 } from '../../../data/galleryData'
+import { useSiteData } from '../../../data/siteData'
 
 interface GalleryGridProps {
   activeCategory: GalleryCategoryId
@@ -14,7 +15,8 @@ interface GalleryGridProps {
 const GalleryGrid = ({ activeCategory }: GalleryGridProps) => {
 
   const [selectedImage, setSelectedImage] = useState<GalleryImage | null>(null)
-  const galleryImages = getFilteredGalleryImages(activeCategory)
+  const siteData = useSiteData()
+  const galleryImages = getFilteredGalleryImages(activeCategory, siteData?.photos ?? [])
 
   const openModal = (image: GalleryImage) => {
     setSelectedImage(image)
@@ -51,7 +53,9 @@ const GalleryGrid = ({ activeCategory }: GalleryGridProps) => {
               className="text-center py-16 bg-white/60 rounded-2xl"
             >
               <Camera className="w-12 h-12 text-luxury-purple mx-auto mb-4 opacity-60" />
-              <p className="text-gray-600 text-lg">Все още няма снимки в тази категория.</p>
+              <p className="text-gray-600 text-lg">
+                {siteData ? 'Все още няма снимки в тази категория.' : 'Зареждане на снимките...'}
+              </p>
             </motion.div>
           ) : (
             <motion.div
@@ -73,13 +77,17 @@ const GalleryGrid = ({ activeCategory }: GalleryGridProps) => {
                 >
                   <div className="relative overflow-hidden" style={{ height: '300px' }}>
                     <img
-                      src={image.imageUrl}
+                      src={image.thumbUrl}
                       alt={`${image.title} – хотел за кучета в Сапарева баня`}
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                       loading="lazy"
                       decoding="async"
                       onError={(e) => {
                         const target = e.target as HTMLImageElement
+                        if (target.getAttribute('src') !== image.imageUrl) {
+                          target.src = image.imageUrl
+                          return
+                        }
                         target.style.display = 'none'
                         const parent = target.parentElement
                         if (parent) {

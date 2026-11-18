@@ -138,12 +138,7 @@ const Hero = () => {
           </div>
 
           {/* Right Content - Hero Image */}
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.4, duration: 0.8 }}
-            className="relative"
-          >
+          <div className="relative">
             <div className="relative w-full h-96 lg:h-[500px] rounded-3xl shadow-2xl">
               <div className="absolute inset-0 rounded-3xl overflow-hidden">
                 <img
@@ -153,7 +148,6 @@ const Hero = () => {
                   width={1600}
                   height={1052}
                   fetchPriority="high"
-                  decoding="async"
                 />
               </div>
 
@@ -175,7 +169,7 @@ const Hero = () => {
                 </div>
               </motion.div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

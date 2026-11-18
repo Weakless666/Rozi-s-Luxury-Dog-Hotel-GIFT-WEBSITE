@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { Camera, X } from 'lucide-react'
 import { useState } from 'react'
+import { getThumbUrl } from '../../data/galleryData'
 
 const GalleryPreview = () => {
   const [selectedImage, setSelectedImage] = useState<any>(null)
@@ -61,7 +62,7 @@ const GalleryPreview = () => {
               {/* Real image with fallback */}
               <div className="relative overflow-hidden" style={{ height: '300px' }}>
                 <img
-                  src={image.imageUrl}
+                  src={getThumbUrl(image.imageUrl)}
                   alt={`${image.title} – хотел за кучета в Сапарева баня`}
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                   style={{ minHeight: '300px', backgroundColor: '#f0f0f0' }}
@@ -70,6 +71,10 @@ const GalleryPreview = () => {
                   onError={(e) => {
                     // Fallback to gradient placeholder if image fails to load
                     const target = e.target as HTMLImageElement;
+                    if (target.src.includes('/thumbs/')) {
+                      target.src = image.imageUrl;
+                      return;
+                    }
                     target.style.display = 'none';
                     const parent = target.parentElement;
                     if (parent) {

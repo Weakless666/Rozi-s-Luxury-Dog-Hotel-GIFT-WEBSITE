@@ -6,6 +6,7 @@ export interface GalleryImage {
   description?: string
   category: Exclude<GalleryCategoryId, 'all'>
   imageUrl: string
+  thumbUrl: string
   type: 'image'
 }
 
@@ -20,12 +21,10 @@ export const galleryCategories: {
 ]
 
 /**
- * Именуване на нови файлове в public/images/:
- * - Двор:     yard-08.jpg, ...
- * - Вътре:    inside-18.jpg, ...
- * - Храна:    food-06.jpg, ...
+ * Първоначалните снимки. Галерията се управлява от /admin; този списък се ползва
+ * само за първото зареждане на базата и ако тя е временно недостъпна при build.
  */
-export const galleryImages: GalleryImage[] = [
+const staticGalleryImages: Omit<GalleryImage, 'thumbUrl'>[] = [
   // Двор (yard-01 … yard-07)
   { id: 1, title: 'Социализация в двора', category: 'yard', type: 'image', imageUrl: '/images/yard-01.jpg' },
   { id: 2, title: 'Весел момент на тревата', category: 'yard', type: 'image', imageUrl: '/images/yard-02.jpg' },
@@ -62,16 +61,25 @@ export const galleryImages: GalleryImage[] = [
   { id: 8, title: 'Зона за релакс', category: 'inside', type: 'image', imageUrl: '/images/inside-03.jpg' }
 ]
 
+/** Умалено копие за мрежата; ако го няма (нова снимка), onError показва оригинала. */
+export function getThumbUrl(imageUrl: string): string {
+  return imageUrl.replace('/images/', '/images/thumbs/')
+}
+
+export function getStaticGalleryPhotos(): GalleryImage[] {
+  return staticGalleryImages.map((image) => ({ ...image, thumbUrl: getThumbUrl(image.imageUrl) }))
+}
+
 const galleryCategoryOrder: Record<Exclude<GalleryCategoryId, 'all'>, number> = {
   yard: 0,
   food: 1,
   inside: 2
 }
 
-export function getFilteredGalleryImages(category: GalleryCategoryId): GalleryImage[] {
+export function getFilteredGalleryImages(category: GalleryCategoryId, images: GalleryImage[]): GalleryImage[] {
   const seen = new Set<string>()
 
-  const filtered = galleryImages.filter((img) => {
+  const filtered = images.filter((img) => {
     if (category !== 'all' && img.category !== category) return false
     if (seen.has(img.imageUrl)) return false
     seen.add(img.imageUrl)
@@ -79,12 +87,7 @@ export function getFilteredGalleryImages(category: GalleryCategoryId): GalleryIm
   })
 
   if (category === 'all') {
-    return [...filtered].sort((a, b) => {
-      const categoryDiff = galleryCategoryOrder[a.category] - galleryCategoryOrder[b.category]
-      if (categoryDiff !== 0) return categoryDiff
-      return galleryImages.findIndex((img) => img.imageUrl === a.imageUrl) -
-        galleryImages.findIndex((img) => img.imageUrl === b.imageUrl)
-    })
+    return [...filtered].sort((a, b) => galleryCategoryOrder[a.category] - galleryCategoryOrder[b.category])
   }
 
   return filtered

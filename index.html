@@ -2,8 +2,10 @@
 <html lang="bg">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/images/logo.png" />
-    <link rel="apple-touch-icon" href="/images/logo.png" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="canonical" href="https://www.rozi-dog-hotel.eu/" />
     <link rel="alternate" hreflang="bg" href="https://www.rozi-dog-hotel.eu/" />
     <link rel="alternate" hreflang="x-default" href="https://www.rozi-dog-hotel.eu/" />
@@ -11,7 +13,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' ws: wss: https://va.vercel-scripts.com https://vitals.vercel-insights.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' ws: wss: https://va.vercel-scripts.com https://vitals.vercel-insights.com https://vercel.com https://blob.vercel-storage.com https://*.blob.vercel-storage.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
     />
     <meta http-equiv="X-Content-Type-Options" content="nosniff" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -47,21 +49,13 @@
     <meta name="theme-color" content="#7c3aed" />
     <meta name="format-detection" content="telephone=yes" />
 
-    <link rel="preload" as="image" href="/images/hero.jpg" fetchpriority="high" id="hero-preload" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
-    <style>
-      #static-seo {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-        border: 0;
-      }
-    </style>
+    <noscript>
+      <style>
+        #root [style*="opacity:0"] { opacity: 1 !important; transform: none !important; }
+        #root nav[style] { transform: none !important; }
+      </style>
+    </noscript>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -88,7 +82,7 @@
     <script type="application/ld+json" id="local-business-schema">
     {
       "@context": "https://schema.org",
-      "@type": ["LocalBusiness", "PetBoarding"],
+      "@type": "LocalBusiness",
       "@id": "https://www.rozi-dog-hotel.eu/#business",
       "name": "Rozi's Luxury Dog Hotel – луксозен хотел за кучета",
       "alternateName": [
@@ -109,8 +103,8 @@
       ],
       "hasMap": "https://www.google.com/maps/search/?api=1&query=ул.+Германея+60,+2650+Сапарева+баня,+България",
       "currenciesAccepted": "EUR",
+      "paymentAccepted": "Cash, Bank Transfer",
       "telephone": "+359882739396",
-      "email": "info@rozis-dog-hotel.com",
       "address": {
         "@type": "PostalAddress",
         "streetAddress": "ул. 'Германея' 60",
@@ -121,8 +115,8 @@
       },
       "geo": {
         "@type": "GeoCoordinates",
-        "latitude": 42.2833,
-        "longitude": 23.2667
+        "latitude": 42.28806,
+        "longitude": 23.25109
       },
       "openingHoursSpecification": {
         "@type": "OpeningHoursSpecification",
@@ -180,134 +174,11 @@
     }
     </script>
 
-    <script type="application/ld+json" id="faq-schema">
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Колко струва хотел за кучета в Сапарева баня?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Нощувката в Rozi's Luxury Dog Hotel е 55€. В цената са включени настаняване, хранения и 24/7 грижа."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Имате ли дневна ясла за кучета?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Да. Дневната ясла е 25€ за ден без нощувка – грижа, игри и разходки в Сапарева баня."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Правите ли транспорт на кучета от София?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Да. Транспортът е 30€ в една посока за София и София област."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Къде се намира хотелът за кучета?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "ул. Германея 60, 2650 Сапарева баня, област Кюстендил. Телефон: +359 882 739 396."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Как да резервирам място за куче?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Обадете се на +359 882 739 396 или пишете в Instagram @rozis_luxury_dog_hotel. Препоръчваме резервация 3–5 дни предварително."
-          }
-        }
-      ]
-    }
-    </script>
   </head>
   <body>
-    <div id="static-seo">
-      <h1 id="seo-h1">Хотел за кучета в Сапарева баня</h1>
-      <p id="seo-intro">Луксозен хотел за кучета в Сапарева баня – настаняване от 55€/нощ, дневна ясла 25€ и транспорт от София 30€. ул. Германея 60.</p>
-      <p>
-        <a href="/services">Цени на хотел за кучета</a>
-        <a href="/gallery">Галерия</a>
-        <a href="/about">За нас</a>
-        <a href="/contact">Резервация</a>
-        <a href="tel:+359882739396">Обадете се</a>
-      </p>
-      <p>
-        <a href="/privacy-policy">Политика за поверителност</a>
-        <a href="/terms-of-service">Общи условия</a>
-        <a href="/cookie-policy">Политика за бисквитки</a>
-      </p>
-    </div>
-
-    <aside
-      id="cookie-consent-banner"
-      role="dialog"
-      aria-label="Cookie consent"
-      style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#fff;border-top:1px solid #e5e7eb;box-shadow:0 -4px 24px rgba(0,0,0,.12);padding:1.25rem;"
-    >
-      <div style="max-width:56rem;margin:0 auto;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;">
-        <div style="flex:1;min-width:16rem;">
-          <strong style="display:block;margin-bottom:.35rem;">Cookie Consent / Съгласие за бисквитки</strong>
-          <p style="margin:0;font-size:.9rem;color:#374151;line-height:1.45;">
-            We use cookies to improve your experience. See our
-            <a href="/privacy-policy">Privacy Policy</a>,
-            <a href="/terms-of-service">Terms of Service</a>, and
-            <a href="/cookie-policy">Cookie Policy</a>.
-          </p>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:.5rem;">
-          <button type="button" id="cookie-reject" style="padding:.5rem 1rem;border:1px solid #d1d5db;background:#fff;border-radius:.5rem;cursor:pointer;">
-            Reject cookies
-          </button>
-          <button type="button" id="cookie-accept" style="padding:.5rem 1.25rem;border:none;background:#7c3aed;color:#fff;border-radius:.5rem;cursor:pointer;">
-            Accept cookies
-          </button>
-        </div>
-      </div>
-    </aside>
-
     <div id="root"></div>
-    <script defer>
+    <script>
       document.getElementById('font-css').media = 'all'
-      ;(function () {
-        var banner = document.getElementById('cookie-consent-banner')
-        if (!banner) return
-        try {
-          if (localStorage.getItem('cookieConsent')) {
-            banner.style.display = 'none'
-            return
-          }
-        } catch (e) {}
-        function save(value) {
-          try {
-            localStorage.setItem('cookieConsent', value)
-            localStorage.setItem(
-              'cookiePreferences',
-              JSON.stringify({
-                necessary: true,
-                functional: value === 'accepted',
-                analytics: value === 'accepted',
-                marketing: value === 'accepted'
-              })
-            )
-          } catch (err) {}
-          banner.style.display = 'none'
-        }
-        document.getElementById('cookie-accept')?.addEventListener('click', function () {
-          save('accepted')
-        })
-        document.getElementById('cookie-reject')?.addEventListener('click', function () {
-          save('rejected')
-        })
-      })()
     </script>
     <script type="module" defer src="/src/main.tsx"></script>
   </body>

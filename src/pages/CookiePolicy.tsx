@@ -15,7 +15,7 @@ const CookiePolicy = () => {
               Политика за <span className="text-gradient">бисквитки</span>
             </h1>
             
-            <div className="text-sm text-gray-600 mb-8 text-center">
+            <div className="text-sm text-gray-600 mb-8 text-center" suppressHydrationWarning>
               Последна актуализация: {new Date().toLocaleDateString('bg-BG')}
             </div>
 

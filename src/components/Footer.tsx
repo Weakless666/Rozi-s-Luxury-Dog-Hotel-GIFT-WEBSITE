@@ -138,7 +138,7 @@ const Footer = () => {
         <div className="border-t border-white/20 py-6">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <div className="flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-6">
-              <p className="text-white/80 text-sm">
+              <p className="text-white/80 text-sm" suppressHydrationWarning>
                 © {currentYear} <span className="font-latin">Rozi's</span> Luxury Dog Hotel. Всички права запазени.
               </p>
               <div className="flex flex-wrap justify-center gap-4 text-white/80 text-sm">

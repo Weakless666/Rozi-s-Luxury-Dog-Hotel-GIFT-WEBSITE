@@ -1,39 +1,15 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Heart, Phone, Mail, MapPin } from 'lucide-react'
+import { useSiteData, type AdoptDog } from '../data/siteData'
 
-interface AdoptDog {
-  id: number
-  name: string
-  breed: string
-  age: string
-  gender: string
-  size: string
-  description: string
-  medicalInfo: string
-  personality: string[]
-  images: string[]
-  contactInfo: {
-    phone: string
-    email: string
-    location: string
-  }
-  dateAdded: string
-  isAdopted: boolean
-}
+const CONTACT_PHONE = '+359 882 739 396'
+const CONTACT_LOCATION = 'Сапарева баня'
 
 const Adopt = () => {
-  const [dogs, setDogs] = useState<AdoptDog[]>([])
+  const siteData = useSiteData()
+  const dogs = siteData?.dogs ?? []
   const [selectedDog, setSelectedDog] = useState<AdoptDog | null>(null)
-
-  // Sample data - в реалността това ще идва от API
-  useEffect(() => {
-    const sampleDogs: AdoptDog[] = [
-      // В момента нямаме кучета за осиновяване
-      // Когато има такива, ще бъдат добавени тук
-    ]
-    setDogs(sampleDogs)
-  }, [])
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-warm-white via-soft-lavender to-light-peach">
@@ -53,8 +29,9 @@ const Adopt = () => {
               Осиновете Любов
             </h1>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8 leading-relaxed">
-              Всеки кученце заслужава любящ дом и семейство. В момента нямаме кучета за осиновяване, 
-              но когато има такива, те ще намерят тук своята надежда за нов живот, пълна с любов и грижа.
+              {dogs.length > 0
+                ? 'Всяко кученце заслужава любящ дом и семейство. Запознайте се с нашите кучета, които търсят своя нов дом.'
+                : 'Всяко кученце заслужава любящ дом и семейство. В момента нямаме кучета за осиновяване, но когато има такива, те ще намерят тук своята надежда за нов живот, пълна с любов и грижа.'}
             </p>
             <div className="bg-gradient-to-r from-soft-pink/20 to-luxury-purple/20 rounded-2xl p-6 max-w-4xl mx-auto mb-8">
               <h2 className="text-2xl font-elegant font-bold text-gray-800 mb-4">
@@ -100,7 +77,7 @@ const Adopt = () => {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             {[
               { number: '100+', label: 'Осиновени кучета', icon: '🐕' },
-              { number: '0', label: 'Чакат дом в момента', icon: '❤️' },
+              { number: String(dogs.length), label: 'Чакат дом в момента', icon: '❤️' },
               { number: '100%', label: 'Безплатно осиновяване', icon: '🏠' },
               { number: '24/7', label: 'Поддръжка', icon: '📞' }
             ].map((stat, index) => (
@@ -213,14 +190,14 @@ const Adopt = () => {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2 text-gray-600">
                         <MapPin className="w-4 h-4" />
-                        <span className="text-sm">{dog.contactInfo.location}</span>
+                        <span className="text-sm">{CONTACT_LOCATION}</span>
                       </div>
                       <motion.button
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                         className="bg-gradient-to-r from-soft-pink to-luxury-purple text-white px-4 py-2 rounded-full text-sm font-medium"
                       >
-                        Осиновете
+                        Вижте повече
                       </motion.button>
                     </div>
                   </div>
@@ -356,28 +333,25 @@ const Adopt = () => {
                       <div className="space-y-2">
                         <div className="flex items-center space-x-2">
                           <Phone className="w-4 h-4 text-soft-pink" />
-                          <span>{selectedDog.contactInfo.phone}</span>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <Mail className="w-4 h-4 text-soft-pink" />
-                          <span>{selectedDog.contactInfo.email}</span>
+                          <span>{CONTACT_PHONE}</span>
                         </div>
                         <div className="flex items-center space-x-2">
                           <MapPin className="w-4 h-4 text-soft-pink" />
-                          <span>{selectedDog.contactInfo.location}</span>
+                          <span>{CONTACT_LOCATION}</span>
                         </div>
                       </div>
                     </div>
                   </div>
                   
                   <div className="mt-8 flex gap-4">
-                    <motion.button
+                    <motion.a
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
-                      className="btn-primary flex-1"
+                      href="tel:+359882739396"
+                      className="btn-primary flex-1 text-center"
                     >
                       Осиновете {selectedDog.name}
-                    </motion.button>
+                    </motion.a>
                     <motion.button
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}

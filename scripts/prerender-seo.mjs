@@ -1,173 +1,189 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { neon } from '@neondatabase/serverless'
 
 const dist = path.resolve('dist')
+const ssrDir = path.resolve('dist-ssr')
 const templatePath = path.join(dist, 'index.html')
-const template = fs.readFileSync(templatePath, 'utf8')
-
-const pages = [
-  {
-    route: '/',
-    file: 'index.html',
-    title: "Хотел за кучета Сапарева баня | Rozi's",
-    description:
-      'Хотел за кучета в Сапарева баня от 55€/нощ. Дневна ясла 25€ и транспорт от София 30€. 24/7 грижа. Обадете се: 0882 739 396.',
-    h1: 'Хотел за кучета в Сапарева баня',
-    intro:
-      'Луксозен хотел за кучета в Сапарева баня – настаняване от 55€/нощ, дневна ясла 25€ и транспорт от София 30€. ул. Германея 60.'
-  },
-  {
-    route: '/about',
-    file: 'about.html',
-    title: 'За нас | Хотел за кучета Сапарева баня',
-    description:
-      "Кои сме ние: Rozi's Luxury Dog Hotel – хотел за кучета в Сапарева баня с индивидуална грижа, двор и 24/7 присъствие.",
-    h1: 'За хотела за кучета в Сапарева баня',
-    intro: "Rozi's Luxury Dog Hotel е хотел за кучета на ул. Германея 60, Сапарева баня. Грижим се лично за всеки гост."
-  },
-  {
-    route: '/services',
-    file: 'services.html',
-    title: "Цени | Хотел за кучета от 55€ | Rozi's",
-    description:
-      'Цени на хотел за кучета: нощувка 55€, дневна ясла 25€, транспорт София 30€ в една посока. Сапарева баня.',
-    h1: 'Цени на хотел за кучета',
-    intro: 'Настаняване 55€ на нощ, дневна ясла 25€ и транспорт от София и София област 30€ в една посока.'
-  },
-  {
-    route: '/gallery',
-    file: 'gallery.html',
-    title: 'Галерия | Хотел за кучета Сапарева баня',
-    description: "Снимки от хотела за кучета в Сапарева баня – двор, стаи, разходки и гости на Rozi's Luxury Dog Hotel.",
-    h1: 'Галерия на хотела за кучета',
-    intro: 'Снимки от хотела за кучета в Сапарева баня – двор, стаи и ежедневието на нашите гости.'
-  },
-  {
-    route: '/contact',
-    file: 'contact.html',
-    title: 'Контакти | Хотел за кучета Сапарева баня',
-    description: 'Резервация за хотел за кучета: 0882 739 396, ул. Германея 60, Сапарева баня. Пишете ни или се обадете.',
-    h1: 'Контакти – хотел за кучета Сапарева баня',
-    intro: 'Обадете се на 0882 739 396 или ни пишете. Адрес: ул. Германея 60, 2650 Сапарева баня.'
-  },
-  {
-    route: '/adopt',
-    file: 'adopt.html',
-    title: "Осиновяване на кучета | Rozi's Dog Hotel",
-    description: "Осиновяване на кучета чрез Rozi's Luxury Dog Hotel в Сапарева баня. В момента няма свободни кучета.",
-    h1: 'Осиновете любов',
-    intro: 'Когато имаме кучета за осиновяване, ще ги публикуваме тук. Хотел за кучета в Сапарева баня.',
-    label: 'Осиновяване',
-    robots: 'noindex, follow'
-  },
-  {
-    route: '/privacy-policy',
-    file: 'privacy-policy.html',
-    title: "Политика за поверителност | Rozi's",
-    description: "Политика за поверителност на Rozi's Luxury Dog Hotel – хотел за кучета в Сапарева баня.",
-    h1: 'Политика за поверителност',
-    intro: "Как Rozi's Luxury Dog Hotel събира и защитава лични данни."
-  },
-  {
-    route: '/terms-of-service',
-    file: 'terms-of-service.html',
-    title: "Общи условия | Rozi's Dog Hotel",
-    description: "Общи условия за ползване на услугите на хотела за кучета Rozi's Luxury Dog Hotel.",
-    h1: 'Общи условия',
-    intro: 'Условия за настаняване и ползване на сайта на хотела за кучета.'
-  },
-  {
-    route: '/cookie-policy',
-    file: 'cookie-policy.html',
-    title: "Политика за бисквитки | Rozi's",
-    description: "Политика за бисквитки на сайта на Rozi's Luxury Dog Hotel – хотел за кучета.",
-    h1: 'Политика за бисквитки',
-    intro: 'Какви бисквитки използва сайтът на хотела за кучета и как да ги откажете.'
-  }
-]
-
-const labels = {
-  '/about': 'За нас',
-  '/services': 'Цени',
-  '/gallery': 'Галерия',
-  '/contact': 'Контакти',
-  '/privacy-policy': 'Поверителност',
-  '/terms-of-service': 'Условия',
-  '/cookie-policy': 'Бисквитки'
-}
-
-const notFound = {
-  route: null,
-  file: '404.html',
-  title: "Страницата не е намерена | Rozi's Luxury Dog Hotel",
-  description:
-    'Луксозен хотел за кучета в Сапарева баня – настаняване, дневна ясла, транспорт и 24/7 грижа.',
-  h1: 'Страницата не е намерена',
-  intro: 'Тази страница не съществува. Разгледайте нашия хотел за кучета в Сапарева баня.',
-  robots: 'noindex, follow'
-}
-
-function esc(value) {
-  return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
-}
-
-function removeRe(html, re) {
-  return html.replace(re, '')
-}
-
-function breadcrumbSchema(page, url) {
-  const items = [{ '@type': 'ListItem', position: 1, name: 'Начало', item: 'https://www.rozi-dog-hotel.eu/' }]
-  if (page.route !== '/') {
-    items.push({ '@type': 'ListItem', position: 2, name: page.label ?? labels[page.route] ?? page.h1, item: url })
-  }
-  const json = JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items })
-  return `<script type="application/ld+json" id="breadcrumb-schema">${json}</script>`
-}
-
-function render(page) {
-  const url = page.route ? `https://www.rozi-dog-hotel.eu${page.route === '/' ? '/' : page.route}` : null
-  let html = template
-  html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(page.title)}</title>`)
-  html = html.replace(/(<meta name="description" content=")[^"]*(")/, `$1${esc(page.description)}$2`)
-  if (page.robots) {
-    html = html.replace(/(<meta name="robots" content=")[^"]*(")/, `$1${page.robots}$2`)
-  }
-  html = html.replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${esc(page.title)}$2`)
-  html = html.replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${esc(page.description)}$2`)
-  html = html.replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${esc(page.title)}$2`)
-  html = html.replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${esc(page.description)}$2`)
-  html = html.replace(/<h1 id="seo-h1">[\s\S]*?<\/h1>/, `<h1 id="seo-h1">${page.h1}</h1>`)
-  html = html.replace(/<p id="seo-intro">[\s\S]*?<\/p>/, `<p id="seo-intro">${page.intro}</p>`)
-
-  if (url) {
-    html = html.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`)
-    html = html.replace(/(<link rel="alternate" hreflang="bg" href=")[^"]*(")/, `$1${url}$2`)
-    html = html.replace(/(<link rel="alternate" hreflang="x-default" href=")[^"]*(")/, `$1${url}$2`)
-    html = html.replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${url}$2`)
-    html = html.replace(/(<meta name="twitter:url" content=")[^"]*(")/, `$1${url}$2`)
-    html = html.replace('</head>', `    ${breadcrumbSchema(page, url)}\n  </head>`)
-  } else {
-    // 404: без canonical/hreflang, за да не се сочи към несъществуващ URL
-    html = removeRe(html, /\s*<link rel="canonical"[^>]*>/)
-    html = removeRe(html, /\s*<link rel="alternate" hreflang="[^"]*"[^>]*>/g)
-    html = removeRe(html, /\s*<meta property="og:url"[^>]*>/)
-    html = removeRe(html, /\s*<meta name="twitter:url"[^>]*>/)
-  }
-
-  if (page.route !== '/') {
-    // Hero снимката и FAQ схемата са само за началната страница
-    html = removeRe(html, /\s*<link rel="preload" as="image"[^>]*id="hero-preload"[^>]*>/)
-    html = removeRe(html, /\s*<script type="application\/ld\+json" id="faq-schema">[\s\S]*?<\/script>/)
-  }
-
-  fs.writeFileSync(path.join(dist, page.file), html)
-}
 
 if (!fs.existsSync(templatePath)) {
   console.error('dist/index.html missing. Run vite build first.')
   process.exit(1)
 }
 
-for (const page of pages) render(page)
-render(notFound)
-console.log(`Prerendered ${pages.length} SEO pages + 404.html.`)
+const template = fs.readFileSync(templatePath, 'utf8')
+const {
+  DEFAULT_ROBOTS,
+  getBreadcrumbSchema,
+  getCanonicalUrl,
+  getFaqSchema,
+  getStaticSiteData,
+  getWebPageSchema,
+  notFoundSeo,
+  renderRoute,
+  routeSeo,
+  setInitialSiteData
+} = await import(pathToFileURL(path.join(ssrDir, 'entry-server.js')).href)
+
+const SITE_URL = 'https://www.rozi-dog-hotel.eu'
+const DATA_ROUTES = new Set(['/gallery', '/adopt'])
+
+async function loadSiteData() {
+  if (!process.env.DATABASE_URL) {
+    console.warn('DATABASE_URL is not set, prerendering the built-in gallery.')
+    return getStaticSiteData()
+  }
+
+  try {
+    const sql = neon(process.env.DATABASE_URL)
+    const [photos, dogs] = await Promise.all([
+      sql`SELECT * FROM gallery_photos ORDER BY sort_order, id`,
+      sql`SELECT * FROM adopt_dogs WHERE NOT is_adopted ORDER BY created_at DESC, id DESC`
+    ])
+    return {
+      photos: photos.map((row) => ({
+        id: row.id,
+        title: row.title,
+        category: row.category,
+        imageUrl: row.image_url,
+        thumbUrl: row.thumb_url,
+        type: 'image'
+      })),
+      dogs: dogs.map((row) => ({
+        id: row.id,
+        name: row.name,
+        breed: row.breed,
+        age: row.age,
+        gender: row.gender,
+        size: row.size,
+        description: row.description,
+        medicalInfo: row.medical_info,
+        personality: row.personality,
+        images: row.images,
+        isAdopted: row.is_adopted,
+        dateAdded: new Date(row.created_at).toISOString()
+      }))
+    }
+  } catch (error) {
+    console.warn('Could not load site data, prerendering the built-in gallery.', error)
+    return getStaticSiteData()
+  }
+}
+
+const siteData = await loadSiteData()
+setInitialSiteData(siteData)
+
+function xmlEscape(value) {
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+
+function imageEntry(url) {
+  const loc = url.startsWith('http') ? url : `${SITE_URL}${url}`
+  return `    <image:image><image:loc>${xmlEscape(loc)}</image:loc></image:image>`
+}
+
+function writeSitemap() {
+  const sitemapPath = path.join(dist, 'sitemap.xml')
+  let sitemap = fs.readFileSync(sitemapPath, 'utf8')
+
+  sitemap = sitemap.replace(
+    /(<loc>[^<]*\/gallery<\/loc>[\s\S]*?<priority>[^<]*<\/priority>\n)[\s\S]*?(\s*<\/url>)/,
+    (_match, head, tail) => `${head}${siteData.photos.map((photo) => imageEntry(photo.imageUrl)).join('\n')}${tail}`
+  )
+
+  if (siteData.dogs.length > 0) {
+    const images = siteData.dogs.flatMap((dog) => dog.images).map(imageEntry).join('\n')
+    const entry = `  <url>\n    <loc>${SITE_URL}/adopt</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n${images}\n  </url>\n`
+    sitemap = sitemap.replace('</urlset>', `${entry}</urlset>`)
+  }
+
+  fs.writeFileSync(sitemapPath, sitemap)
+}
+
+function esc(value) {
+  return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+}
+
+function setAttr(html, pattern, value) {
+  return html.replace(pattern, (_match, before, after) => `${before}${esc(value)}${after}`)
+}
+
+function jsonLd(id, data, attributes = '') {
+  const json = JSON.stringify(data).replace(/</g, '\\u003c')
+  return `<script type="application/ld+json" id="${id}"${attributes}>${json}</script>`
+}
+
+async function render({ file, route, renderUrl, seo }) {
+  let app = await renderRoute(renderUrl)
+
+  const h1Count = (app.match(/<h1[\s>]/g) ?? []).length
+  if (h1Count !== 1) {
+    throw new Error(`${file}: expected exactly one <h1>, found ${h1Count}`)
+  }
+  if (app.includes('<!--$?-->')) {
+    throw new Error(`${file}: page content was streamed instead of being inlined`)
+  }
+
+  // React извежда preload таговете преди съдържанието – мястото им е в <head>
+  const hoisted = []
+  app = app.replace(/^(?:<link\b[^>]*>)+/, (links) => {
+    hoisted.push(links)
+    return ''
+  })
+
+  let html = template
+  html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(seo.title)}</title>`)
+  html = setAttr(html, /(<meta name="description" content=")[^"]*(")/, seo.description)
+  html = setAttr(html, /(<meta name="keywords" content=")[^"]*(")/, seo.keywords ?? '')
+  html = setAttr(html, /(<meta name="robots" content=")[^"]*(")/, seo.robots ?? DEFAULT_ROBOTS)
+  html = setAttr(html, /(<meta property="og:title" content=")[^"]*(")/, seo.title)
+  html = setAttr(html, /(<meta property="og:description" content=")[^"]*(")/, seo.description)
+  html = setAttr(html, /(<meta name="twitter:title" content=")[^"]*(")/, seo.title)
+  html = setAttr(html, /(<meta name="twitter:description" content=")[^"]*(")/, seo.description)
+
+  const schemas = []
+  if (route) {
+    const url = getCanonicalUrl(route)
+    html = setAttr(html, /(<link rel="canonical" href=")[^"]*(")/, url)
+    html = setAttr(html, /(<link rel="alternate" hreflang="bg" href=")[^"]*(")/, url)
+    html = setAttr(html, /(<link rel="alternate" hreflang="x-default" href=")[^"]*(")/, url)
+    html = setAttr(html, /(<meta property="og:url" content=")[^"]*(")/, url)
+    html = setAttr(html, /(<meta name="twitter:url" content=")[^"]*(")/, url)
+    schemas.push(jsonLd('page-schema', getWebPageSchema(route), ` data-path="${route}"`))
+    schemas.push(jsonLd('breadcrumb-schema', getBreadcrumbSchema(route)))
+  } else {
+    // 404: без canonical/hreflang, за да не се сочи към несъществуващ URL
+    html = html.replace(/\s*<link rel="canonical"[^>]*>/, '')
+    html = html.replace(/\s*<link rel="alternate" hreflang="[^"]*"[^>]*>/g, '')
+    html = html.replace(/\s*<meta property="og:url"[^>]*>/, '')
+    html = html.replace(/\s*<meta name="twitter:url"[^>]*>/, '')
+  }
+
+  if (route === '/') {
+    schemas.push(jsonLd('faq-schema', getFaqSchema()))
+  }
+
+  html = html.replace('</head>', () => `    ${[...hoisted, ...schemas].join('\n    ')}\n  </head>`)
+  const dataScript = DATA_ROUTES.has(route)
+    ? `<script type="application/json" id="site-data">${JSON.stringify(siteData).replace(/</g, '\\u003c')}</script>`
+    : ''
+  html = html.replace('<div id="root"></div>', () => `${dataScript}<div id="root">${app}</div>`)
+
+  fs.writeFileSync(path.join(dist, file), html)
+}
+
+const pages = Object.entries(routeSeo).map(([route, seo]) => ({
+  file: route === '/' ? 'index.html' : `${route.slice(1)}.html`,
+  route,
+  renderUrl: route,
+  // Страницата за осиновяване влиза в Google само когато има кучета
+  seo: route === '/adopt' && siteData.dogs.length > 0 ? { ...seo, robots: DEFAULT_ROBOTS } : seo
+}))
+
+for (const page of pages) await render(page)
+await render({ file: '404.html', route: null, renderUrl: '/404', seo: notFoundSeo })
+writeSitemap()
+
+fs.rmSync(ssrDir, { recursive: true, force: true })
+console.log(`Prerendered ${pages.length} pages + 404.html.`)

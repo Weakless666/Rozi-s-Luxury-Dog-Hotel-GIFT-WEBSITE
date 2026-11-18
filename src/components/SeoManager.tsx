@@ -1,6 +1,13 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
-import { DEFAULT_ROBOTS, getPageSeo, normalizePath, routeSeo, SITE_URL } from '../config/seo'
+import {
+  DEFAULT_ROBOTS,
+  getBreadcrumbSchema,
+  getCanonicalUrl,
+  getPageSeo,
+  normalizePath,
+  routeSeo
+} from '../config/seo'
 
 function setMetaTag(name: string, content: string, isProperty = false) {
   const attribute = isProperty ? 'property' : 'name'
@@ -32,36 +39,23 @@ function setLink(selector: string, attributes: Record<string, string>, href: str
   element.setAttribute('href', href)
 }
 
-const labels: Record<string, string> = {
-  '/': 'Начало',
-  '/about': 'За нас',
-  '/services': 'Цени',
-  '/gallery': 'Галерия',
-  '/contact': 'Контакти',
-  '/adopt': 'Осиновяване',
-  '/privacy-policy': 'Поверителност',
-  '/terms-of-service': 'Условия',
-  '/cookie-policy': 'Бисквитки'
-}
-
 const SeoManager = () => {
   const { pathname } = useLocation()
-
-  useEffect(() => {
-    // Статичният блок е само за ботове без JavaScript – React вече рендира истинското съдържание и H1
-    document.getElementById('static-seo')?.remove()
-  }, [])
+  const isInitialPage = useRef(true)
 
   useEffect(() => {
     const path = normalizePath(pathname)
     const seo = getPageSeo(path)
-    const isKnownRoute = path in routeSeo
-    const canonicalUrl = isKnownRoute ? `${SITE_URL}${path === '/' ? '/' : path}` : null
+    const canonicalUrl = path in routeSeo ? getCanonicalUrl(path) : null
 
     document.title = seo.title
     setMetaTag('description', seo.description)
     setMetaTag('keywords', seo.keywords ?? '')
-    setMetaTag('robots', seo.robots ?? DEFAULT_ROBOTS)
+    // При първо зареждане важи стойността от готовия HTML (/adopt зависи от кучетата при build)
+    if (!isInitialPage.current) {
+      setMetaTag('robots', seo.robots ?? DEFAULT_ROBOTS)
+    }
+    isInitialPage.current = false
     setMetaTag('og:title', seo.title, true)
     setMetaTag('og:description', seo.description, true)
     setMetaTag('twitter:title', seo.title)
@@ -78,31 +72,20 @@ const SeoManager = () => {
     if (!canonicalUrl) {
       script?.remove()
     } else {
-      const crumbs = [
-        { '@type': 'ListItem', position: 1, name: 'Начало', item: `${SITE_URL}/` }
-      ]
-      if (path !== '/') {
-        crumbs.push({
-          '@type': 'ListItem',
-          position: 2,
-          name: labels[path] ?? seo.h1,
-          item: canonicalUrl
-        })
-      }
-
       if (!script) {
         script = document.createElement('script')
         script.id = 'breadcrumb-schema'
         script.setAttribute('type', 'application/ld+json')
         document.head.appendChild(script)
       }
-      script.textContent = JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: crumbs
-      })
+      script.textContent = JSON.stringify(getBreadcrumbSchema(path))
     }
 
+    // Схемите от готовия HTML важат само за страницата, с която е зареден сайтът
+    const pageSchema = document.getElementById('page-schema')
+    if (pageSchema?.dataset.path !== path) {
+      pageSchema?.remove()
+    }
     if (path !== '/') {
       document.getElementById('faq-schema')?.remove()
     }
