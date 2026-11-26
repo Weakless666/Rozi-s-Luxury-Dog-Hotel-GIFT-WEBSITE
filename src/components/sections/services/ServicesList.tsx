@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
-import { Home, Car, Utensils, Sun } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Home, Car, Utensils, Sun, ArrowRight } from 'lucide-react'
 
 const ServicesList = () => {
 
@@ -18,7 +19,8 @@ const ServicesList = () => {
       ],
       price: '55€ на нощ',
       color: 'from-soft-pink to-luxury-purple',
-      popular: true
+      popular: true,
+      link: '/nastanyavane-na-kucheta'
     },
     {
       icon: Car,
@@ -31,7 +33,8 @@ const ServicesList = () => {
       ],
       price: '30€/посока',
       color: 'from-soft-pink to-luxury-purple',
-      popular: false
+      popular: false,
+      link: '/transport-za-kucheta'
     },
     {
       icon: Sun,
@@ -44,7 +47,8 @@ const ServicesList = () => {
       ],
       price: '25€',
       color: 'from-premium-gold to-soft-pink',
-      popular: false
+      popular: false,
+      link: '/dnevna-yasla-za-kucheta'
     },
     {
       icon: Utensils,
@@ -59,7 +63,8 @@ const ServicesList = () => {
       ],
       price: 'включено',
       color: 'from-premium-gold to-soft-pink',
-      popular: false
+      popular: false,
+      link: undefined
     }
   ]
 
@@ -127,6 +132,15 @@ const ServicesList = () => {
                         </li>
                       ))}
                     </ul>
+                    {service.link && (
+                      <Link
+                        to={service.link}
+                        className="inline-flex items-center gap-1 text-sm font-semibold text-luxury-purple underline"
+                      >
+                        Повече за услугата
+                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                      </Link>
+                    )}
                   </div>
                 </motion.div>
               )

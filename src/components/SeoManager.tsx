@@ -82,9 +82,11 @@ const SeoManager = () => {
     }
 
     // Схемите от готовия HTML важат само за страницата, с която е зареден сайтът
-    const pageSchema = document.getElementById('page-schema')
-    if (pageSchema?.dataset.path !== path) {
-      pageSchema?.remove()
+    for (const id of ['page-schema', 'content-schema']) {
+      const schema = document.getElementById(id)
+      if (schema?.dataset.path !== path) {
+        schema?.remove()
+      }
     }
     if (path !== '/') {
       document.getElementById('faq-schema')?.remove()

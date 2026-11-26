@@ -12,6 +12,15 @@ const Footer = () => {
       { name: 'Галерия', path: '/gallery' },
       { name: 'Контакти', path: '/contact' }
     ],
+    services: [
+      { name: 'Настаняване на кучета', path: '/nastanyavane-na-kucheta' },
+      { name: 'Дневна ясла', path: '/dnevna-yasla-za-kucheta' },
+      { name: 'Транспорт от София', path: '/transport-za-kucheta' },
+      { name: 'Хотел за кучета близо до София', path: '/hotel-za-kucheta-sofia' },
+      { name: 'Изисквания', path: '/iziskvania-za-nastanyavane' },
+      { name: 'Често задавани въпроси', path: '/chesto-zadavani-vaprosi' },
+      { name: 'Подготовка за хотел', path: '/kak-da-podgotvim-kucheto-za-hotel' }
+    ],
     contact: [
       { name: 'Телефон', value: '+359 882 739 396', icon: Phone },
       { name: 'Адрес', value: 'ул. "Германея" 60, 2650 Сапарева баня', icon: MapPin }
@@ -30,7 +39,7 @@ const Footer = () => {
 
       <div className="container-custom relative z-10">
         <div className="py-16">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {/* Brand Section */}
             <div className="lg:col-span-1">
               <div className="flex items-center space-x-3 mb-6">
@@ -80,6 +89,25 @@ const Footer = () => {
               <ul className="space-y-3">
                 {footerLinks.company.map((link) => (
                   <li key={link.name}>
+                    <Link
+                      to={link.path}
+                      className="text-white/90 hover:text-white transition-colors duration-300 hover:translate-x-1 inline-block"
+                    >
+                      {link.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Service pages */}
+            <div>
+              <h4 className="text-xl font-elegant font-semibold mb-6">
+                Услуги и информация
+              </h4>
+              <ul className="space-y-3">
+                {footerLinks.services.map((link) => (
+                  <li key={link.path}>
                     <Link
                       to={link.path}
                       className="text-white/90 hover:text-white transition-colors duration-300 hover:translate-x-1 inline-block"

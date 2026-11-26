@@ -17,6 +17,7 @@ const {
   DEFAULT_ROBOTS,
   getBreadcrumbSchema,
   getCanonicalUrl,
+  getContentSchema,
   getFaqSchema,
   getStaticSiteData,
   getWebPageSchema,
@@ -83,22 +84,41 @@ function imageEntry(url) {
   return `    <image:image><image:loc>${xmlEscape(loc)}</image:loc></image:image>`
 }
 
-function writeSitemap() {
-  const sitemapPath = path.join(dist, 'sitemap.xml')
-  let sitemap = fs.readFileSync(sitemapPath, 'utf8')
+const SITEMAP_DEFAULT_DATE = '2026-11-26'
+const LEGAL_ROUTES = new Set(['/privacy-policy', '/terms-of-service', '/cookie-policy'])
 
-  sitemap = sitemap.replace(
-    /(<loc>[^<]*\/gallery<\/loc>[\s\S]*?<priority>[^<]*<\/priority>\n)[\s\S]*?(\s*<\/url>)/,
-    (_match, head, tail) => `${head}${siteData.photos.map((photo) => imageEntry(photo.imageUrl)).join('\n')}${tail}`
-  )
+function sitemapImages(route) {
+  if (route === '/') return ['/images/hero.jpg', '/images/og-image.jpg']
+  if (route === '/gallery') return siteData.photos.map((photo) => photo.imageUrl)
+  if (route === '/adopt') return siteData.dogs.flatMap((dog) => dog.images)
+  return []
+}
 
-  if (siteData.dogs.length > 0) {
-    const images = siteData.dogs.flatMap((dog) => dog.images).map(imageEntry).join('\n')
-    const entry = `  <url>\n    <loc>${SITE_URL}/adopt</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n${images}\n  </url>\n`
-    sitemap = sitemap.replace('</urlset>', `${entry}</urlset>`)
-  }
+// Sitemap-ът се генерира от всички индексируеми страници, за да не се забравя нова страница
+function writeSitemap(pages) {
+  const entries = pages
+    .filter((page) => !(page.seo.robots ?? DEFAULT_ROBOTS).includes('noindex'))
+    .map(({ route, seo }) => {
+      const priority = route === '/' ? '1.0' : LEGAL_ROUTES.has(route) ? '0.3' : '0.8'
+      const lines = [
+        `    <loc>${getCanonicalUrl(route)}</loc>`,
+        `    <lastmod>${seo.updated ?? SITEMAP_DEFAULT_DATE}</lastmod>`,
+        `    <priority>${priority}</priority>`,
+        ...sitemapImages(route).map(imageEntry)
+      ]
+      return `  <url>\n${lines.join('\n')}\n  </url>`
+    })
 
-  fs.writeFileSync(sitemapPath, sitemap)
+  const sitemap = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+    ...entries,
+    '</urlset>',
+    ''
+  ].join('\n')
+
+  fs.writeFileSync(path.join(dist, 'sitemap.xml'), sitemap)
+  return entries.length
 }
 
 function esc(value) {
@@ -152,6 +172,10 @@ async function render({ file, route, renderUrl, seo }) {
     html = setAttr(html, /(<meta name="twitter:url" content=")[^"]*(")/, url)
     schemas.push(jsonLd('page-schema', getWebPageSchema(route), ` data-path="${route}"`))
     schemas.push(jsonLd('breadcrumb-schema', getBreadcrumbSchema(route)))
+    const contentSchema = getContentSchema(route)
+    if (contentSchema) {
+      schemas.push(jsonLd('content-schema', contentSchema, ` data-path="${route}"`))
+    }
   } else {
     // 404: без canonical/hreflang, за да не се сочи към несъществуващ URL
     html = html.replace(/\s*<link rel="canonical"[^>]*>/, '')
@@ -183,7 +207,7 @@ const pages = Object.entries(routeSeo).map(([route, seo]) => ({
 
 for (const page of pages) await render(page)
 await render({ file: '404.html', route: null, renderUrl: '/404', seo: notFoundSeo })
-writeSitemap()
+const sitemapUrls = writeSitemap(pages)
 
 fs.rmSync(ssrDir, { recursive: true, force: true })
-console.log(`Prerendered ${pages.length} pages + 404.html.`)
+console.log(`Prerendered ${pages.length} pages + 404.html, sitemap with ${sitemapUrls} URLs.`)

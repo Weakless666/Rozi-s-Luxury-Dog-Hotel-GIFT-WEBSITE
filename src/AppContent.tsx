@@ -5,6 +5,7 @@ import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import CookieConsent from './components/CookieConsent'
 import SeoManager from './components/SeoManager'
+import { contentPages } from './data/contentPages'
 
 // Lazy load pages for code splitting
 const Home = lazy(() => import('./pages/Home'))
@@ -16,6 +17,7 @@ const Adopt = lazy(() => import('./pages/Adopt'))
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'))
 const TermsOfService = lazy(() => import('./pages/TermsOfService'))
 const CookiePolicy = lazy(() => import('./pages/CookiePolicy'))
+const ContentPage = lazy(() => import('./pages/ContentPage'))
 const Admin = lazy(() => import('./pages/Admin'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 const ChatBot = lazy(() => import('./components/ChatBot'))
@@ -54,6 +56,9 @@ function AppContent() {
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/terms-of-service" element={<TermsOfService />} />
               <Route path="/cookie-policy" element={<CookiePolicy />} />
+              {contentPages.map((page) => (
+                <Route key={page.path} path={page.path} element={<ContentPage page={page} />} />
+              ))}
               <Route path="/admin" element={<Admin />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

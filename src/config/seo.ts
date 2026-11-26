@@ -1,3 +1,8 @@
+import { contentPages, getContentPage } from '../data/contentPages'
+import { faqs } from '../data/faqs'
+
+export { faqs }
+
 export const SITE_URL = 'https://www.rozi-dog-hotel.eu'
 export const SITE_NAME = "Rozi's Luxury Dog Hotel"
 
@@ -22,6 +27,8 @@ export interface PageSeo {
   label?: string
   pageType?: string
   robots?: string
+  /** Дата за lastmod в sitemap-а */
+  updated?: string
 }
 
 export const DEFAULT_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
@@ -109,44 +116,15 @@ export const routeSeo: Record<string, PageSeo> = {
   }
 }
 
-export const faqs = [
-  {
-    question: 'Колко струва хотел за кучета в Сапарева баня?',
-    answer: 'Нощувката в Rozi\'s Luxury Dog Hotel е 55€. В цената са включени настаняване, хранения и 24/7 грижа.'
-  },
-  {
-    question: 'Имате ли дневна ясла за кучета?',
-    answer: 'Да. Дневната ясла е 25€ за ден без нощувка – грижа, игри и разходки в Сапарева баня.'
-  },
-  {
-    question: 'Правите ли транспорт на кучета от София?',
-    answer: 'Да. Транспортът е 30€ в една посока за София и София област.'
-  },
-  {
-    question: 'Какви документи и ваксини са нужни за престоя?',
-    answer: 'Нужни са поставена годишна ваксина против бяс, европейски паспорт или здравна книжка, вътрешно и външно обезпаразитяване през последните 20 дни и чип на името на собственика.'
-  },
-  {
-    question: 'Приемате ли кучета от всички породи и размери?',
-    answer: 'Да. Приемаме кучета от всички породи и размери, без ограничение в теглото.'
-  },
-  {
-    question: 'Мога ли да донеса храната на кучето си?',
-    answer: 'Да. Ако искате кучето да остане на същата храна като у дома, можете да я донесете.'
-  },
-  {
-    question: 'Кога мога да оставя и да взема кучето си?',
-    answer: 'Приемаме гости всеки ден от 8:00 до 20:00. При взимане след 12:00 в последния ден от престоя се доплащат 25€ за дневни грижи.'
-  },
-  {
-    question: 'Къде се намира хотелът за кучета?',
-    answer: 'ул. Германея 60, 2650 Сапарева баня, област Кюстендил. Телефон: +359 882 739 396.'
-  },
-  {
-    question: 'Как да резервирам място за куче?',
-    answer: 'Обадете се на +359 882 739 396 или пишете в Instagram @rozis_luxury_dog_hotel. Препоръчваме резервация 3–5 дни предварително.'
+for (const page of contentPages) {
+  routeSeo[page.path] = {
+    title: page.title,
+    description: page.description,
+    h1: page.h1,
+    label: page.label,
+    updated: page.updated
   }
-]
+}
 
 export const notFoundSeo: PageSeo = {
   title: `Страницата не е намерена | ${SITE_NAME}`,
@@ -199,11 +177,63 @@ export function getWebPageSchema(path: string) {
   }
 }
 
-export function getFaqSchema() {
+/** Service, FAQPage или Article за страниците от contentPages. */
+export function getContentSchema(path: string) {
+  const page = getContentPage(path)
+  if (!page) return null
+
+  const url = getCanonicalUrl(path)
+  const business = { '@id': `${SITE_URL}/#business` }
+  const graph: Record<string, unknown>[] = []
+
+  if (page.offer) {
+    graph.push({
+      '@type': 'Service',
+      '@id': `${url}#service`,
+      name: page.offer.name,
+      serviceType: page.offer.name,
+      description: page.description,
+      url,
+      provider: business,
+      areaServed: ['Сапарева баня', 'Дупница', 'Кюстендил', 'София'],
+      offers: {
+        '@type': 'Offer',
+        price: page.offer.price,
+        priceCurrency: 'EUR',
+        description: `${page.offer.price}€ ${page.offer.unit}`,
+        url
+      }
+    })
+  }
+
+  if (page.kind === 'guide') {
+    graph.push({
+      '@type': 'Article',
+      '@id': `${url}#article`,
+      headline: page.h1,
+      description: page.description,
+      inLanguage: 'bg-BG',
+      datePublished: page.updated,
+      dateModified: page.updated,
+      image: `${SITE_URL}/images/og-image.jpg`,
+      author: business,
+      publisher: business,
+      mainEntityOfPage: url
+    })
+  }
+
+  if (page.faqs?.length) {
+    graph.push({ ...getFaqSchema(page.faqs), '@context': undefined, '@id': `${url}#faq` })
+  }
+
+  return graph.length ? { '@context': 'https://schema.org', '@graph': graph } : null
+}
+
+export function getFaqSchema(items = faqs) {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: faqs.map((item) => ({
+    mainEntity: items.map((item) => ({
       '@type': 'Question',
       name: item.question,
       acceptedAnswer: { '@type': 'Answer', text: item.answer }

@@ -9,6 +9,7 @@ export {
   DEFAULT_ROBOTS,
   getBreadcrumbSchema,
   getCanonicalUrl,
+  getContentSchema,
   getFaqSchema,
   getWebPageSchema,
   notFoundSeo,

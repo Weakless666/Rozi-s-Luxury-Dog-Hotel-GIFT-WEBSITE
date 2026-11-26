@@ -20,6 +20,10 @@ const FaqSection = () => {
           ))}
         </div>
         <p className="mt-8 text-center text-gray-700">
+          <Link to="/chesto-zadavani-vaprosi" className="font-semibold text-luxury-purple underline">Всички въпроси</Link>
+          {' · '}
+          <Link to="/iziskvania-za-nastanyavane" className="font-semibold text-luxury-purple underline">Изисквания</Link>
+          {' · '}
           <Link to="/services" className="font-semibold text-luxury-purple underline">Вижте цените на хотела за кучета</Link>
           {' · '}
           <Link to="/contact" className="font-semibold text-luxury-purple underline">Резервация</Link>
