@@ -122,6 +122,7 @@ for (const page of contentPages) {
     description: page.description,
     h1: page.h1,
     label: page.label,
+    pageType: page.kind === 'hub' ? 'CollectionPage' : undefined,
     updated: page.updated
   }
 }
@@ -149,8 +150,11 @@ export function getCanonicalUrl(path: string): string {
 export function getBreadcrumbSchema(path: string) {
   const items = [{ '@type': 'ListItem', position: 1, name: 'Начало', item: `${SITE_URL}/` }]
   if (path !== '/') {
-    const seo = getPageSeo(path)
-    items.push({ '@type': 'ListItem', position: 2, name: seo.label ?? seo.h1, item: getCanonicalUrl(path) })
+    const parent = getContentPage(path)?.parent
+    for (const crumbPath of parent ? [parent, path] : [path]) {
+      const seo = getPageSeo(crumbPath)
+      items.push({ '@type': 'ListItem', position: items.length + 1, name: seo.label ?? seo.h1, item: getCanonicalUrl(crumbPath) })
+    }
   }
 
   return {
@@ -219,6 +223,16 @@ export function getContentSchema(path: string) {
       author: business,
       publisher: business,
       mainEntityOfPage: url
+    })
+  }
+
+  if (page.kind === 'hub') {
+    graph.push({
+      '@type': 'ItemList',
+      '@id': `${url}#articles`,
+      itemListElement: contentPages
+        .filter((item) => item.kind === 'guide')
+        .map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.h1, url: getCanonicalUrl(item.path) }))
     })
   }
 

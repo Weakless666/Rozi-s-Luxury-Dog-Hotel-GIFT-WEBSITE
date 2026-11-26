@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, Check, ChevronRight, Phone } from 'lucide-react'
-import { getContentPage, type ContentPage as ContentPageData } from '../data/contentPages'
+import { getContentPage, getGuidePages, type ContentPage as ContentPageData } from '../data/contentPages'
 
 interface ContentPageProps {
   page: ContentPageData
@@ -10,6 +10,8 @@ const ContentPage = ({ page }: ContentPageProps) => {
   const related = page.related
     .map((path) => getContentPage(path))
     .filter((item): item is ContentPageData => Boolean(item))
+  const parent = page.parent ? getContentPage(page.parent) : undefined
+  const guides = page.kind === 'hub' ? getGuidePages() : []
 
   return (
     <div className="pt-20">
@@ -23,6 +25,16 @@ const ContentPage = ({ page }: ContentPageProps) => {
               <li aria-hidden="true">
                 <ChevronRight className="w-4 h-4" />
               </li>
+              {parent && (
+                <>
+                  <li>
+                    <Link to={parent.path} className="hover:text-luxury-purple underline">{parent.label}</Link>
+                  </li>
+                  <li aria-hidden="true">
+                    <ChevronRight className="w-4 h-4" />
+                  </li>
+                </>
+              )}
               <li aria-current="page" className="text-gray-800">{page.label}</li>
             </ol>
           </nav>
@@ -42,6 +54,28 @@ const ContentPage = ({ page }: ContentPageProps) => {
           )}
         </div>
       </section>
+
+      {guides.length > 0 && (
+        <section className="px-4 sm:px-6 lg:px-8 pb-8" aria-label="Статии">
+          <ul className="container-custom max-w-4xl grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {guides.map((guide) => (
+              <li key={guide.path}>
+                <Link
+                  to={guide.path}
+                  className="flex flex-col h-full bg-white/90 rounded-2xl shadow-md p-6 hover:shadow-lg transition-shadow"
+                >
+                  <h2 className="text-xl font-elegant font-semibold text-gray-800 mb-2">{guide.h1}</h2>
+                  <p className="text-gray-600 text-sm leading-relaxed mb-4">{guide.description}</p>
+                  <span className="mt-auto inline-flex items-center gap-1 text-sm font-semibold text-luxury-purple">
+                    Прочетете
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {page.sections.length > 0 && (
         <section className="px-4 sm:px-6 lg:px-8 pb-8">

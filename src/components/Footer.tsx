@@ -19,7 +19,7 @@ const Footer = () => {
       { name: 'Хотел за кучета близо до София', path: '/hotel-za-kucheta-sofia' },
       { name: 'Изисквания', path: '/iziskvania-za-nastanyavane' },
       { name: 'Често задавани въпроси', path: '/chesto-zadavani-vaprosi' },
-      { name: 'Подготовка за хотел', path: '/kak-da-podgotvim-kucheto-za-hotel' }
+      { name: 'Съвети за стопани', path: '/saveti' }
     ],
     contact: [
       { name: 'Телефон', value: '+359 882 739 396', icon: Phone },

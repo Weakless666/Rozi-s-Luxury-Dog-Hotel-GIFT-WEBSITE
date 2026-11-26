@@ -23,6 +23,7 @@ const Navbar = () => {
         { name: 'За нас', path: '/about' },
         { name: 'Услуги', path: '/services' },
         { name: 'Галерия', path: '/gallery' },
+        { name: 'Съвети', path: '/saveti' },
         { name: 'Контакти', path: '/contact' }
       ]
 
