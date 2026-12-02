@@ -8,6 +8,16 @@
   box-sizing: border-box;
 }
 
+/* Системен шрифт с размерите на Inter – текстът не мести страницата, докато Inter се зарежда */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  size-adjust: 107.12%;
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -27,7 +37,7 @@ html {
 }
 
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter Variable', 'Inter Fallback', sans-serif;
   background: linear-gradient(135deg, #FFF8F0 0%, #FFE4E1 100%);
   min-height: 100vh;
   color: #333;
@@ -163,7 +173,7 @@ textarea:focus-visible {
 }
 
 .font-latin {
-  font-family: 'Inter', 'Arial', sans-serif;
+  font-family: 'Inter Variable', 'Inter Fallback', sans-serif;
   font-weight: 700;
 }
 

@@ -48,17 +48,13 @@ const Hero = () => {
               Rozi's Luxury Dog Hotel
             </motion.p>
 
-            <motion.p
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6, duration: 0.8 }}
-              className="text-lg sm:text-xl md:text-2xl text-gray-700 mb-8 leading-relaxed px-4 sm:px-0"
-            >
+            {/* Основният текст се вижда веднага – той е най-големият елемент (LCP) на мобилни */}
+            <p className="text-lg sm:text-xl md:text-2xl text-gray-700 mb-8 leading-relaxed px-4 sm:px-0">
               Място, където вашите четириноги приятели получават{'\u00A0'}
               <span className="text-luxury-purple font-semibold whitespace-nowrap">най-добрата грижа</span>, 
               <span className="text-luxury-purple font-semibold"> любов</span> и 
               <span className="text-luxury-purple font-semibold"> внимание</span>
-            </motion.p>
+            </p>
 
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -141,12 +137,15 @@ const Hero = () => {
           <div className="relative">
             <div className="relative w-full h-96 lg:h-[500px] rounded-3xl shadow-2xl">
               <div className="absolute inset-0 rounded-3xl overflow-hidden">
+                {/* Снимката се изрязва по височина (h-96 / 500px), затова sizes е по-голямо от ширината на кутията */}
                 <img
-                  src="/images/hero.jpg"
+                  src="/images/hero-1200.webp"
+                  srcSet="/images/hero-1200.webp 1200w, /images/hero-1600.webp 1600w"
+                  sizes="(min-width: 1024px) 760px, 584px"
                   alt="Хотел за кучета в Сапарева баня – Rozi's Luxury Dog Hotel"
                   className="w-full h-full object-cover"
-                  width={1600}
-                  height={1052}
+                  width={1200}
+                  height={789}
                   fetchPriority="high"
                 />
               </div>

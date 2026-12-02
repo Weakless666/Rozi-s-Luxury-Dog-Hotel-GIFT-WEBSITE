@@ -6,28 +6,16 @@ export { faqs }
 export const SITE_URL = 'https://www.rozi-dog-hotel.eu'
 export const SITE_NAME = "Rozi's Luxury Dog Hotel"
 
-export const DEFAULT_KEYWORDS = [
-  'хотел за кучета',
-  'хотел за кучета Сапарева баня',
-  'настаняване на кучета',
-  'дневна ясла за кучета',
-  'грижа за кучета',
-  'луксозен хотел за кучета',
-  'кучешки хотел',
-  'dog hotel Bulgaria',
-  'Сапарева баня',
-  'Кюстендил'
-].join(', ')
-
 export interface PageSeo {
   title: string
   description: string
-  keywords?: string
   h1: string
   label?: string
   pageType?: string
   robots?: string
-  /** Дата за lastmod в sitemap-а */
+  /** Open Graph тип; статиите са 'article' */
+  ogType?: 'website' | 'article'
+  /** Дата за lastmod в sitemap-а и article:modified_time */
   updated?: string
 }
 
@@ -42,7 +30,6 @@ export const routeSeo: Record<string, PageSeo> = {
     title: 'Хотел за кучета Сапарева баня | Rozi\'s',
     description:
       'Хотел за кучета в Сапарева баня от 55€/нощ. Дневна ясла 25€ и транспорт от София 30€. 24/7 грижа. Обадете се: 0882 739 396.',
-    keywords: DEFAULT_KEYWORDS,
     h1: 'Луксозен хотел за кучета в Сапарева баня',
     label: 'Начало'
   },
@@ -50,7 +37,6 @@ export const routeSeo: Record<string, PageSeo> = {
     title: 'За нас | Хотел за кучета Сапарева баня',
     description:
       'Кои сме ние: Rozi\'s Luxury Dog Hotel – хотел за кучета в Сапарева баня с индивидуална грижа, двор и 24/7 присъствие.',
-    keywords: 'хотел за кучета, за нас, Сапарева баня, грижа за кучета, Rozi',
     h1: 'За хотела за кучета в Сапарева баня',
     label: 'За нас',
     pageType: 'AboutPage'
@@ -59,7 +45,6 @@ export const routeSeo: Record<string, PageSeo> = {
     title: 'Цени | Хотел за кучета от 55€ | Rozi\'s',
     description:
       'Цени на хотел за кучета: нощувка 55€, дневна ясла 25€, транспорт София 30€ в една посока. Сапарева баня.',
-    keywords: 'хотел за кучета цени, настаняване кучета, дневна ясла, такси кучета София',
     h1: 'Цени на хотел за кучета',
     label: 'Цени'
   },
@@ -67,7 +52,6 @@ export const routeSeo: Record<string, PageSeo> = {
     title: 'Галерия | Хотел за кучета Сапарева баня',
     description:
       'Снимки от хотела за кучета в Сапарева баня – двор, стаи, разходки и гости на Rozi\'s Luxury Dog Hotel.',
-    keywords: 'хотел за кучета снимки, галерия кучета, Сапарева баня',
     h1: 'Галерия на хотела за кучета',
     label: 'Галерия',
     pageType: 'CollectionPage'
@@ -76,7 +60,6 @@ export const routeSeo: Record<string, PageSeo> = {
     title: 'Контакти | Хотел за кучета Сапарева баня',
     description:
       'Резервация за хотел за кучета: 0882 739 396, ул. Германея 60, Сапарева баня. Пишете ни или се обадете.',
-    keywords: 'хотел за кучета контакти, Сапарева баня хотел кучета, резервация куче',
     h1: 'Контакти – хотел за кучета Сапарева баня',
     label: 'Контакти',
     pageType: 'ContactPage'
@@ -123,6 +106,7 @@ for (const page of contentPages) {
     h1: page.h1,
     label: page.label,
     pageType: page.kind === 'hub' ? 'CollectionPage' : undefined,
+    ogType: page.kind === 'guide' ? 'article' : 'website',
     updated: page.updated
   }
 }
@@ -130,7 +114,6 @@ for (const page of contentPages) {
 export const notFoundSeo: PageSeo = {
   title: `Страницата не е намерена | ${SITE_NAME}`,
   description: defaultDescription,
-  keywords: DEFAULT_KEYWORDS,
   h1: 'Страницата не е намерена',
   robots: NOINDEX_ROBOTS
 }

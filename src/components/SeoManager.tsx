@@ -50,7 +50,7 @@ const SeoManager = () => {
 
     document.title = seo.title
     setMetaTag('description', seo.description)
-    setMetaTag('keywords', seo.keywords ?? '')
+    setMetaTag('og:type', seo.ogType ?? 'website', true)
     // При първо зареждане важи стойността от готовия HTML (/adopt зависи от кучетата при build)
     if (!isInitialPage.current) {
       setMetaTag('robots', seo.robots ?? DEFAULT_ROBOTS)

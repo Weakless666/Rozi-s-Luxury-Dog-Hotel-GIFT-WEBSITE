@@ -99,9 +99,9 @@ const Testimonials = () => {
                   {testimonial.image}
                 </div>
                 <div>
-                  <h4 className="font-elegant font-semibold text-gray-800">
+                  <h3 className="font-elegant font-semibold text-gray-800">
                     {testimonial.name}
-                  </h4>
+                  </h3>
                   <p className="text-sm text-gray-600">
                     {testimonial.dog}
                   </p>

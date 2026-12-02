@@ -135,7 +135,7 @@ const Adopt = () => {
                   <motion.a
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    href="mailto:adopt@rozis-dog-hotel.com"
+                    href="mailto:info@rozi-dog-hotel.eu"
                     className="btn-secondary inline-flex items-center space-x-2"
                   >
                     <Mail className="w-5 h-5" />
@@ -230,7 +230,7 @@ const Adopt = () => {
             <motion.a
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              href="mailto:adopt@rozis-dog-hotel.com"
+              href="mailto:info@rozi-dog-hotel.eu"
               className="bg-white/20 backdrop-blur-sm text-white px-8 py-3 rounded-full font-bold text-lg border-2 border-white/30 hover:bg-white/30 hover:border-white/50 transition-all duration-300 inline-flex items-center justify-center space-x-2"
             >
               <Mail className="w-5 h-5" />

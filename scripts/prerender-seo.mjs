@@ -12,7 +12,16 @@ if (!fs.existsSync(templatePath)) {
   process.exit(1)
 }
 
-const template = fs.readFileSync(templatePath, 'utf8')
+// Шрифтът за кирилица и латиница се зарежда веднага, за да не се сменя текстът късно
+const fontPreloads = fs
+  .readdirSync(path.join(dist, 'assets'))
+  .filter((file) => /^inter-(latin|cyrillic)-wght-normal-[\w-]+\.woff2$/.test(file))
+  .map((file) => `<link rel="preload" href="/assets/${file}" as="font" type="font/woff2" crossorigin />`)
+  .join('\n    ')
+
+const template = fs
+  .readFileSync(templatePath, 'utf8')
+  .replace('</head>', () => `    ${fontPreloads}\n  </head>`)
 const {
   DEFAULT_ROBOTS,
   getBreadcrumbSchema,
@@ -28,6 +37,15 @@ const {
 } = await import(pathToFileURL(path.join(ssrDir, 'entry-server.js')).href)
 
 const SITE_URL = 'https://www.rozi-dog-hotel.eu'
+
+// Кодовете за потвърждение се задават като env променливи във Vercel, не в кода
+const verificationTags = [
+  ['google-site-verification', process.env.GOOGLE_SITE_VERIFICATION],
+  ['msvalidate.01', process.env.BING_SITE_VERIFICATION]
+]
+  .filter(([, value]) => value && /^[\w-]+$/.test(value))
+  .map(([name, value]) => `<meta name="${name}" content="${value}" />`)
+  .join('\n    ')
 const DATA_ROUTES = new Set(['/gallery', '/adopt'])
 
 async function loadSiteData() {
@@ -155,7 +173,14 @@ async function render({ file, route, renderUrl, seo }) {
   let html = template
   html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(seo.title)}</title>`)
   html = setAttr(html, /(<meta name="description" content=")[^"]*(")/, seo.description)
-  html = setAttr(html, /(<meta name="keywords" content=")[^"]*(")/, seo.keywords ?? '')
+  html = setAttr(html, /(<meta property="og:type" content=")[^"]*(")/, seo.ogType ?? 'website')
+  if (seo.ogType === 'article' && seo.updated) {
+    html = html.replace(
+      /(<meta property="og:type"[^>]*>)/,
+      (tag) => `${tag}\n    <meta property="article:modified_time" content="${seo.updated}" />`
+    )
+  }
+  html = html.replace('<!-- search-verification -->', () => verificationTags)
   html = setAttr(html, /(<meta name="robots" content=")[^"]*(")/, seo.robots ?? DEFAULT_ROBOTS)
   html = setAttr(html, /(<meta property="og:title" content=")[^"]*(")/, seo.title)
   html = setAttr(html, /(<meta property="og:description" content=")[^"]*(")/, seo.description)

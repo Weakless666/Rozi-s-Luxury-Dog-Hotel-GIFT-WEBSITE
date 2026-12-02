@@ -1,7 +1,9 @@
+# Всички търсачки и AI търсачки (Googlebot, Bingbot, OAI-SearchBot, PerplexityBot и др.) са добре дошли.
+# Админ панелът е защитен с парола и noindex; robots.txt не е защита.
 User-agent: *
 Allow: /
-Disallow: /admin/
+Allow: /api/site-data
+Disallow: /admin
 Disallow: /api/
 
 Sitemap: https://www.rozi-dog-hotel.eu/sitemap.xml
-

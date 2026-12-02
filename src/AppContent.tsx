@@ -1,6 +1,8 @@
 import { Routes, Route, useLocation } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { MotionConfig } from 'framer-motion'
+import { Suspense, lazy } from 'react'
+import DeferredChatBot from './components/DeferredChatBot'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import CookieConsent from './components/CookieConsent'
@@ -20,19 +22,12 @@ const CookiePolicy = lazy(() => import('./pages/CookiePolicy'))
 const ContentPage = lazy(() => import('./pages/ContentPage'))
 const Admin = lazy(() => import('./pages/Admin'))
 const NotFound = lazy(() => import('./pages/NotFound'))
-const ChatBot = lazy(() => import('./components/ChatBot'))
 
 function AppContent() {
-  const [isMounted, setIsMounted] = useState(false)
   const isAdmin = useLocation().pathname.startsWith('/admin')
 
-  // Чатботът не е част от съдържанието на страницата – зарежда се след нея
-  useEffect(() => {
-    setIsMounted(true)
-  }, [])
-
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <SeoManager />
       <a href="#main-content" className="skip-link">
         Skip to main content / Към основното съдържание
@@ -72,14 +67,11 @@ function AppContent() {
             onCustomize={() => {}}
           />
         )}
-        {isMounted && !isAdmin && (
-          <Suspense fallback={null}>
-            <ChatBot />
-          </Suspense>
-        )}
+        {/* Чатботът не е част от съдържанието на страницата – зарежда се след нея */}
+        {!isAdmin && <DeferredChatBot />}
         <Analytics />
       </div>
-    </>
+    </MotionConfig>
   )
 }
 
