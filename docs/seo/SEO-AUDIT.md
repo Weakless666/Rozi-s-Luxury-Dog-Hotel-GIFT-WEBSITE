@@ -35,10 +35,13 @@
 | SEO-15 | Low | Остарял `meta keywords` и `meta language` | – | Премахнати; тест забранява връщането им | ✅ |
 | SEO-16 | Low | Грешен `geo.region` (`BG-42` не съществува) | ISO 3166-2:BG | `BG-10` (Кюстендил) | ✅ |
 | SEO-17 | Low | `robots.txt` блокираше `/api/site-data`, който страниците ползват | – | `Allow: /api/site-data` | ✅ |
-| SEO-18 | Low | Адресът без www пренасочва с 307 (временно) | `curl -I https://rozi-dog-hotel.eu` | Настройка във Vercel → Domains (308) | ⛔ |
-| SEO-19 | Low | Чатботът противоречи на сайта (транспорт „50лв“, обезпаразитяване „3 месеца“, „24 часа“, груминг „от 15€“) | `src/components/ChatBot.tsx` | Отговорите са приведени към данните на сайта; търсене по id вместо по позиция | ✅ |
+| SEO-18 | Low | Адресът без www пренасочваше с 307 (временно) | `curl -I https://rozi-dog-hotel.eu` | Сменено във Vercel → Domains | ✅ потвърдено от `npm run test:live` (2026-12-08) |
+| SEO-19 | Low | Чатботът твърдеше неща, които ги няма на сайта (транспорт „50лв“, 8 служители, отстъпки, груминг и др.) | `src/components/ChatBot.tsx` | Пренаписан: 17 въпроса, само с информация от сайта | ✅ |
 | SEO-20 | Medium | Главната снимка 228 KB JPEG | LCP 4.1 s мобилно | `hero-1200.webp` (91 KB) / `hero-1600.webp` със `srcset` | ✅ LCP 3.4 s |
 | SEO-21 | Low | Галерията не е в WebP/AVIF | Lighthouse `modern-image-formats` ~200 KB | JPEG миниатюри 640px вече са въведени; WebP изисква промяна и в админ панела | ⚠️ |
+| SEO-22 | Medium | Не се измерваха обажданията и кликовете | Няма събития във Vercel Analytics | `ConversionTracker` + чатбот + бутона за Instagram | ✅ в кода; данните се появяват след качване |
+| SEO-23 | Low | Статиите нямаха видима дата | – | „Обновено на …“ с `<time>`, съвпада с `dateModified` | ✅ |
+| SEO-24 | Low | Няма автоматична проверка на живия сайт | – | `npm run test:live` (`scripts/smoke-live.mjs`) | ✅ 27/27 |
 
 ## Неприложими фази
 

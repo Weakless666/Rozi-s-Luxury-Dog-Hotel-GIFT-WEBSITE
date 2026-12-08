@@ -2,6 +2,7 @@ import { Routes, Route, useLocation } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
 import { MotionConfig } from 'framer-motion'
 import { Suspense, lazy } from 'react'
+import ConversionTracker from './components/ConversionTracker'
 import DeferredChatBot from './components/DeferredChatBot'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
@@ -70,6 +71,7 @@ function AppContent() {
         {/* Чатботът не е част от съдържанието на страницата – зарежда се след нея */}
         {!isAdmin && <DeferredChatBot />}
         <Analytics />
+        {!isAdmin && <ConversionTracker />}
       </div>
     </MotionConfig>
   )

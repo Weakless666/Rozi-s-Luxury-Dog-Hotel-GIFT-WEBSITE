@@ -36,6 +36,20 @@
 - Страниците и чатботът се зареждат на части (`lazy`).
 - `MotionConfig reducedMotion="user"` спазва настройката „намалено движение“.
 
+## Конверсии
+
+`src/components/ConversionTracker.tsx` брои кликовете на телефон, имейл, Instagram, Facebook и Google Maps като събития във Vercel Analytics. Чатботът брои отварянето си. Подробно: `ANALYTICS-SETUP.md`.
+
+## Доверие (E-E-A-T)
+
+- Статиите показват „Обновено на …“ (`<time>`), което съвпада с `dateModified` в `Article`.
+- `LocalBusiness` има `founder` – Roza, с връзка към „За нас“, където е нейната история.
+- Отзивите на началната страница не се маркират като `Review`: Google не показва звезди за отзиви, които бизнесът публикува за себе си.
+
+## Проверка на живия сайт
+
+`npm run test:live` (`scripts/smoke-live.mjs`) чете sitemap-а на живия сайт и проверява всяка страница. Пуска се след качване. Подробно: `SEO-MAINTENANCE.md`.
+
 ## Потвърждение в Google и Bing
 
 Задайте във Vercel → Settings → Environment Variables (Production) и качете отново:

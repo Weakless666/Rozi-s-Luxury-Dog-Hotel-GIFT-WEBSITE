@@ -42,6 +42,12 @@ const ContentPage = ({ page }: ContentPageProps) => {
           <h1 className="text-4xl md:text-5xl font-handwriting font-bold mb-6">
             <span className="text-gradient">{page.h1}</span>
           </h1>
+          {page.kind === 'guide' && (
+            <p className="text-sm text-gray-600 mb-6">
+              Rozi's Luxury Dog Hotel · Обновено на{' '}
+              <time dateTime={page.updated}>{page.updated.split('-').reverse().join('.')}</time>
+            </p>
+          )}
           {page.intro.map((paragraph) => (
             <p key={paragraph} className="text-lg md:text-xl text-gray-700 leading-relaxed mb-4">
               {paragraph}

@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, Heart, Phone } from 'lucide-react'
 import { createPortal } from 'react-dom'
+import { track } from '@vercel/analytics'
 
 interface BookingModalProps {
   isOpen: boolean
@@ -11,6 +12,8 @@ interface BookingModalProps {
 const BookingModal = ({ isOpen, onClose }: BookingModalProps) => {
 
   const handleInstagramRedirect = () => {
+    // Бутон, а не връзка – ConversionTracker не го вижда, затова се брои тук
+    track('Instagram Click', { page: window.location.pathname, source: 'booking-modal' })
     window.open('https://instagram.com/rozis_luxury_dog_hotel', '_blank')
     onClose()
   }

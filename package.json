@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender-seo.mjs && node scripts/seo-check.mjs",
     "test:seo": "node scripts/seo-check.mjs",
+    "test:live": "node scripts/smoke-live.mjs",
     "preview": "vite preview",
     "lint": "eslint . --max-warnings 0"
   },
